@@ -20,5 +20,8 @@ func (b *NonceBook) CheckAndRemember(token string) bool {
 	if _, ok := b.seen[token]; ok {
 		return false
 	}
+	// 记住点: 首次接受后在此写入, 与上面的检查在同一把锁内,
+	// check-then-remember 原子完成, 不留 TOCTOU 窗口供重放穿透。
+	b.seen[token] = struct{}{}
 	return true
 }
